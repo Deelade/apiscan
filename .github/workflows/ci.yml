@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+      - name: Demo scan (no-auth, expected exit code 1)
+        run: |
+          set +e
+          python -m apiscan scan examples/no-auth.json --format text
+          code=$?
+          test "$code" -eq 1
+      - name: Demo scan (query-keys via --spec, expected exit code 1)
+        run: |
+          set +e
+          python -m apiscan scan --spec examples/query-keys.json --format json
+          code=$?
+          test "$code" -eq 1
+      - name: Demo scan (SARIF file, expected exit code 1)
+        run: |
+          set +e
+          python -m apiscan scan examples/http-sensitive.json --format sarif -o "${RUNNER_TEMP}/apiscan.sarif"
+          code=$?
+          test "$code" -eq 1
+          test -s "${RUNNER_TEMP}/apiscan.sarif"
+      - name: Demo scan (clean spec passes)
+        run: python -m apiscan scan examples/good.json --format text
+      - name: Demo rules listing
+        run: python -m apiscan rules > /dev/null
