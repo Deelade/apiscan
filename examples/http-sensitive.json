@@ -1,0 +1,174 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Profile API",
+    "version": "2.0.0",
+    "description": "Profile service with a plain HTTP server and several unsafe patterns."
+  },
+  "servers": [
+    {"url": "http://profiles.example.com/v1"}
+  ],
+  "security": [
+    {"apiKeyHeader": []}
+  ],
+  "paths": {
+    "/profiles/{userId}": {
+      "get": {
+        "operationId": "getProfile",
+        "summary": "Get a profile",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "ssn",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The profile",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/Profile"}
+              }
+            }
+          },
+          "404": {"description": "Profile not found"}
+        }
+      },
+      "put": {
+        "operationId": "updateProfile",
+        "summary": "Update a profile",
+        "security": [],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {"type": "string"},
+                  "meta": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {"description": "Profile updated"},
+          "400": {"description": "Validation failed"}
+        }
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "operationId": "listUsers",
+        "summary": "List all users",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "All users",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {"type": "integer"},
+                      "name": {"type": "string"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/files/{path}": {
+      "get": {
+        "operationId": "getFile",
+        "summary": "Get a stored file by path",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "File content",
+            "content": {
+              "application/json": {
+                "schema": {"type": "string"}
+              }
+            }
+          },
+          "401": {"description": "Missing API key"},
+          "403": {"description": "API key lacks the files:read scope"}
+        }
+      }
+    },
+    "/public/health": {
+      "get": {
+        "operationId": "healthCheck",
+        "summary": "Public health check",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Service status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    },
+    "schemas": {
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "password": {"type": "string"}
+        }
+      }
+    }
+  }
+}

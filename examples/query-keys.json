@@ -1,0 +1,92 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Legacy Orders API",
+    "version": "1.4.0",
+    "description": "Swagger 2.0 orders service that passes its API key in the query string."
+  },
+  "host": "orders.example.com",
+  "basePath": "/v1",
+  "schemes": ["https"],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "securityDefinitions": {
+    "apiKeyQuery": {
+      "type": "apiKey",
+      "name": "api_key",
+      "in": "query"
+    },
+    "basicAuth": {
+      "type": "basic"
+    }
+  },
+  "security": [
+    {"apiKeyQuery": []}
+  ],
+  "paths": {
+    "/orders": {
+      "get": {
+        "operationId": "listOrders",
+        "summary": "List orders",
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Orders for the caller",
+            "schema": {
+              "$ref": "#/definitions/Order"
+            }
+          },
+          "401": {"description": "Missing API key"},
+          "403": {"description": "API key lacks the orders:read scope"}
+        }
+      },
+      "post": {
+        "operationId": "createOrder",
+        "summary": "Create an order",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {"$ref": "#/definitions/OrderInput"}
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Order created",
+            "schema": {"$ref": "#/definitions/Order"}
+          },
+          "400": {"description": "Validation failed"},
+          "401": {"description": "Missing API key"},
+          "429": {"description": "Too many requests"},
+          "default": {"description": "Unexpected error"}
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Order": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "integer"},
+        "status": {"type": "string"},
+        "total": {"type": "number"}
+      }
+    },
+    "OrderInput": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "item": {"type": "string"},
+        "quantity": {"type": "integer"}
+      }
+    }
+  }
+}

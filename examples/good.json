@@ -1,0 +1,133 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Notes API",
+    "version": "1.0.0",
+    "description": "Small notes service with bearer authentication and HTTPS only."
+  },
+  "servers": [
+    {"url": "https://notes.example.com/v1"}
+  ],
+  "security": [
+    {"bearerAuth": []}
+  ],
+  "paths": {
+    "/notes": {
+      "get": {
+        "operationId": "listNotes",
+        "summary": "List notes",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "minimum": 1, "maximum": 100}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notes owned by the caller",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {"$ref": "#/components/schemas/Note"}
+                }
+              }
+            }
+          },
+          "401": {"description": "Missing or invalid token"},
+          "403": {"description": "Token lacks the notes:read scope"}
+        }
+      },
+      "post": {
+        "operationId": "createNote",
+        "summary": "Create a note",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/NoteInput"}
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Note created",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/Note"}
+              }
+            }
+          },
+          "400": {"description": "Validation failed"},
+          "401": {"description": "Missing or invalid token"},
+          "403": {"description": "Token lacks the notes:write scope"},
+          "429": {
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {"schema": {"type": "integer"}}
+            }
+          }
+        }
+      }
+    },
+    "/notes/{id}": {
+      "get": {
+        "operationId": "getNote",
+        "summary": "Get one note",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The note",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/Note"}
+              }
+            }
+          },
+          "401": {"description": "Missing or invalid token"},
+          "403": {"description": "Token lacks the notes:read scope"},
+          "404": {"description": "Note not found"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Note": {
+        "type": "object",
+        "required": ["id", "title", "body"],
+        "properties": {
+          "id": {"type": "string"},
+          "title": {"type": "string"},
+          "body": {"type": "string"},
+          "updated_at": {"type": "string", "format": "date-time"}
+        }
+      },
+      "NoteInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "body"],
+        "properties": {
+          "title": {"type": "string", "maxLength": 200},
+          "body": {"type": "string"}
+        }
+      }
+    }
+  }
+}
